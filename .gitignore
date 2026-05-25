@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+*.user
+
+# Results data (contains local machine paths in stdout traces)
+src/OllamaModelBench/results/agentic-results.json
+results/agentic-results.json
+
+# Aider session artifacts
+.aider.chat.history.md
+.aider.tags.cache.v3/
+.aider/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

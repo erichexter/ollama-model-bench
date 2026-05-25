@@ -1,0 +1,194 @@
+# Per-model aider settings for local Ollama models.
+# Drop in repo root or ~/. Aider matches on full name including the ollama_chat/ prefix.
+#
+# Sourced from May 2026 research:
+# - Edit format is the #1 lever for local-model agentic scores.
+# - Gemma family ignores system prompt → use_system_prompt: false (whole format only).
+# - GLM-4.x has ~46% diff failure rate → force whole.
+# - Qwen3 thinking variants: /no_think prefix beats thinking by +12 pts on aider polyglot.
+# - Qwen3-Coder / Devstral / DeepSeek-Coder are diff-reliable; everyone else is not.
+# - gpt-oss needs reasoning_effort: high to hit advertised numbers.
+# - Pin num_ctx explicitly; Ollama silently truncates at 2K default.
+
+- name: ollama_chat/gemma4:latest
+  edit_format: whole
+  use_system_prompt: false
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/gemma4:26b
+  edit_format: whole
+  use_system_prompt: false
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/qwen3-coder:30b
+  # NOTE: diff format fails (model emits non-standard tool calls aider can't parse).
+  # Confirmed with latest GGUF from 2026-05-24. whole format scores 100/100 in 26s.
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 65536
+
+- name: ollama_chat/devstral:latest
+  edit_format: diff
+  use_repo_map: true
+  editor_edit_format: editor-diff
+  extra_params:
+    num_ctx: 65536
+
+- name: ollama_chat/glm-4.7-flash:latest
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/gpt-oss:20b
+  edit_format: whole
+  extra_params:
+    num_ctx: 32768
+    reasoning_effort: high
+
+- name: ollama_chat/qwen2.5:14b
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/qwen2.5-coder:14b
+  edit_format: diff
+  use_repo_map: true
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/qwen3:14b
+  edit_format: whole
+  system_prompt_prefix: "/no_think"
+  use_temperature: 0.7
+  extra_params:
+    num_ctx: 32768
+    top_p: 0.8
+    top_k: 20
+
+- name: ollama_chat/qwen3:30b
+  edit_format: whole
+  system_prompt_prefix: "/no_think"
+  use_temperature: 0.7
+  extra_params:
+    num_ctx: 32768
+    top_p: 0.8
+    top_k: 20
+
+- name: ollama_chat/phi4:14b
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 16384
+
+- name: ollama_chat/mistral:latest
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/llava:7b
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+# --- 2026-05-24 additions from R1 research ---
+
+- name: ollama_chat/mistral-small3.2:24b
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/deepseek-r1:14b
+  # Reasoning model — strip <think> tags. No system prompt per model card.
+  edit_format: whole
+  use_system_prompt: false
+  use_repo_map: false
+  use_temperature: 0.6
+  extra_params:
+    num_ctx: 16384
+    top_p: 0.95
+
+- name: ollama_chat/granite4:32b-a9b-h
+  # IBM Granite 4.1 MoE 32B/9B active — enterprise tuned for JSON/function-calling.
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+# --- Phase 14 additions (intuition pulls + expand-2) ---
+
+- name: ollama_chat/cogito:14b
+  # Hybrid reasoner. Scored 100/100 both formats at sweet-spot; whole 1s faster (11s vs 12s).
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/codestral:22b
+  # Mistral code-specialist (22B). FIM-focused; diff format likely supported (Mistral lineage).
+  # Starting with whole — A/B if needed.
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+# --- Phase 15: real picks (2026-05-24 expand-2 continuation) ---
+
+- name: ollama_chat/qwen3.5:27b
+  # Qwen3.5 general 27B — IS a thinking model (confirmed by 300s timeout on first response).
+  # Apply same /no_think treatment as qwen3 family.
+  edit_format: whole
+  system_prompt_prefix: "/no_think"
+  use_repo_map: false
+  use_temperature: 0.7
+  extra_params:
+    num_ctx: 32768
+    top_p: 0.8
+    top_k: 20
+
+- name: ollama_chat/qwen3.5:27b-coding
+  # Qwen3.5 coding specialist 27B. Thinking model — same /no_think treatment.
+  edit_format: whole
+  system_prompt_prefix: "/no_think"
+  use_repo_map: false
+  use_temperature: 0.7
+  extra_params:
+    num_ctx: 32768
+    top_p: 0.8
+    top_k: 20
+
+- name: ollama_chat/nemotron-3-nano:30b-a3b
+  # NVIDIA Nemotron 3 Nano — Mamba+MoE hybrid, 30B params / 3B active.
+  # Uncertain format support — starting with whole.
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
+
+- name: ollama_chat/magistral:24b
+  # Mistral reasoning 24B — confirmed thinking-model burn (39K ctx, 12% in, still failed).
+  # Out of contention for agentic coding.
+  edit_format: whole
+  use_system_prompt: false
+  use_repo_map: false
+  use_temperature: 0.6
+  extra_params:
+    num_ctx: 16384
+    top_p: 0.95
+
+- name: ollama_chat/deepseek-coder-v2:16b
+  # DeepSeek Coder V2 Lite (16B MoE, 2.4B active). 4 turns/56s fail — diff format suspect.
+  # Switching to whole; A/B later if needed.
+  edit_format: whole
+  use_repo_map: false
+  extra_params:
+    num_ctx: 32768
